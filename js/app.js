@@ -1,0 +1,188 @@
+import { getProbabilityState, formatNumber } from './probability.js';
+import { weightedRandom } from './randomizer.js';
+import { loadState, saveState } from './storage.js';
+import { createRestaurant } from './restaurant.js';
+
+const $ = (selector) => document.querySelector(selector);
+const form = $('#restaurant-form');
+const nameInput = $('#restaurant-name');
+const list = $('#restaurant-list');
+const template = $('#restaurant-row-template');
+const count = $('#restaurant-count');
+const summary = $('#probability-summary');
+const hint = $('#probability-hint');
+const validation = $('#validation-message');
+const randomizeButton = $('#randomize-button');
+const resultArea = $('#result-area');
+const resultMeta = $('#result-meta');
+const decisionFootnote = $('#decision-footnote');
+
+const restored = loadState();
+const state = {
+  restaurants: restored?.restaurants ?? [],
+  mode: restored?.mode ?? 'weight',
+  resultId: null
+};
+
+function persist() {
+  const saved = saveState(state);
+  if (!saved) validation.textContent = 'Your browser could not save this session. Check its local storage settings.';
+}
+
+function render() {
+  list.replaceChildren();
+  count.textContent = `${state.restaurants.length} ${state.restaurants.length === 1 ? 'place' : 'places'}`;
+  if (state.restaurants.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = '<span class="empty-symbol" aria-hidden="true">∅</span><p>Your pool is empty.</p><span>Add at least one restaurant to begin.</span>';
+    list.append(empty);
+  }
+
+  const probability = getProbabilityState(state.restaurants, state.mode);
+  for (const restaurant of state.restaurants) {
+    const row = template.content.firstElementChild.cloneNode(true);
+    const checkbox = row.querySelector('.restaurant-selected');
+    const weight = row.querySelector('.restaurant-weight');
+    const name = row.querySelector('.restaurant-name');
+    const status = row.querySelector('.restaurant-status');
+    const inputLabel = row.querySelector('.probability-label');
+    const unit = row.querySelector('.probability-unit');
+    const chance = row.querySelector('.restaurant-chance');
+
+    name.textContent = restaurant.name;
+    checkbox.checked = restaurant.selected;
+    checkbox.setAttribute('aria-label', `Include ${restaurant.name} in randomization`);
+    weight.value = Number.isFinite(restaurant.weight) ? restaurant.weight : '';
+    weight.setAttribute('aria-label', `${state.mode === 'weight' ? 'Weight' : 'Percentage'} for ${restaurant.name}`);
+    inputLabel.textContent = state.mode === 'weight' ? 'Weight' : 'Percentage';
+    unit.textContent = state.mode === 'percentage' ? '%' : '';
+    status.textContent = restaurant.selected ? 'IN THE POOL' : 'EXCLUDED';
+    row.classList.toggle('is-excluded', !restaurant.selected);
+    row.querySelector('.remove-button').setAttribute('aria-label', `Remove ${restaurant.name}`);
+    const p = probability.probabilities.get(restaurant.id);
+    chance.textContent = p === undefined ? '—' : `${formatNumber(p * 100)}%`;
+
+    checkbox.addEventListener('change', () => {
+      restaurant.selected = checkbox.checked;
+      state.resultId = null;
+      persist();
+      render();
+    });
+    weight.addEventListener('change', () => {
+      const value = weight.value.trim() === '' ? NaN : Number(weight.value);
+      restaurant.weight = value;
+      state.resultId = null;
+      persist();
+      render();
+    });
+    weight.addEventListener('input', () => {
+      const value = weight.value.trim() === '' ? NaN : Number(weight.value);
+      restaurant.weight = value;
+      state.resultId = null;
+      persist();
+      updateSummary();
+      randomizeButton.disabled = !getProbabilityState(state.restaurants, state.mode).valid;
+      resultArea.innerHTML = '<span class="result-placeholder">Your next meal is<br>not decided yet.</span>';
+      resultMeta.textContent = '';
+    });
+    row.querySelector('.remove-button').addEventListener('click', () => {
+      state.restaurants = state.restaurants.filter((item) => item.id !== restaurant.id);
+      state.resultId = null;
+      persist();
+      render();
+    });
+    list.append(row);
+  }
+
+  document.querySelectorAll('[data-mode]').forEach((button) => {
+    const active = button.dataset.mode === state.mode;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  updateSummary();
+  const valid = getProbabilityState(state.restaurants, state.mode);
+  randomizeButton.disabled = !valid.valid;
+  validation.textContent = valid.valid ? '' : valid.reason;
+  if (state.resultId) showResult(state.resultId);
+  else {
+    resultArea.innerHTML = '<span class="result-placeholder">Your next meal is<br>not decided yet.</span>';
+    resultMeta.textContent = '';
+  }
+}
+
+function updateSummary() {
+  const selected = state.restaurants.filter((r) => r.selected);
+  const total = selected.reduce((sum, r) => sum + (Number.isFinite(r.weight) ? r.weight : 0), 0);
+  const valid = getProbabilityState(state.restaurants, state.mode);
+  if (state.mode === 'weight') {
+    const values = selected.map((r) => r.weight);
+    summary.innerHTML = `<span>Relative weights · ${selected.length} included</span><span class="summary-value">${values.length ? values.map((v) => Number.isFinite(v) ? formatNumber(v) : '—').join(' : ') : '—'}</span>`;
+    hint.textContent = 'Weights are relative. A weight of zero gives that restaurant no chance.';
+  } else {
+    const remaining = 100 - total;
+    summary.innerHTML = `<span>${remaining >= -1e-8 ? 'Remaining' : 'Over by'}</span><span class="summary-value">${formatNumber(Math.abs(remaining))}%</span>`;
+    hint.textContent = 'Included restaurants must total 100%. Excluded restaurants keep their percentages and are not silently adjusted.';
+  }
+  if (!valid.valid) randomizeButton.disabled = true;
+  else randomizeButton.disabled = false;
+}
+
+function showResult(id) {
+  const restaurant = state.restaurants.find((r) => r.id === id);
+  if (!restaurant) return;
+  const probability = getProbabilityState(state.restaurants, state.mode);
+  const chance = probability.probabilities.get(id);
+  resultArea.replaceChildren();
+  const name = document.createElement('div');
+  name.className = 'result-name';
+  name.textContent = restaurant.name;
+  resultArea.append(name);
+  resultMeta.textContent = chance === undefined ? '' : `SELECTION PROBABILITY · ${formatNumber(chance * 100)}%`;
+  decisionFootnote.textContent = 'A decision has been made. Please direct all complaints to probability.';
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = nameInput.value.trim();
+  if (!name) return;
+  const duplicate = state.restaurants.some((r) => r.name.localeCompare(name, undefined, { sensitivity: 'accent' }) === 0);
+  if (duplicate) {
+    validation.textContent = 'That restaurant is already in your pool.';
+    nameInput.focus();
+    return;
+  }
+  state.restaurants.push(createRestaurant(name));
+  state.resultId = null;
+  nameInput.value = '';
+  persist();
+  render();
+  nameInput.focus();
+});
+
+document.querySelectorAll('[data-mode]').forEach((button) => {
+  button.addEventListener('click', () => {
+    if (state.mode === button.dataset.mode) return;
+    state.mode = button.dataset.mode;
+    state.resultId = null;
+    persist();
+    render();
+  });
+});
+
+randomizeButton.addEventListener('click', () => {
+  const probability = getProbabilityState(state.restaurants, state.mode);
+  if (!probability.valid) {
+    validation.textContent = probability.reason;
+    return;
+  }
+  const normalized = state.restaurants.map((restaurant) => ({
+    ...restaurant,
+    weight: probability.probabilities.get(restaurant.id) ?? 0
+  }));
+  const selected = weightedRandom(normalized);
+  state.resultId = selected.id;
+  showResult(selected.id);
+});
+
+render();
