@@ -17,9 +17,11 @@ export function loadState() {
       restaurants: state.restaurants.filter((r) => r && typeof r.id === 'string' && typeof r.name === 'string').map((r) => ({
         id: r.id,
         name: r.name.slice(0, 100),
-        source: 'manual',
-        latitude: null,
-        longitude: null,
+        source: r.source === 'osm' ? 'osm' : 'manual',
+        latitude: Number.isFinite(r.latitude) ? r.latitude : null,
+        longitude: Number.isFinite(r.longitude) ? r.longitude : null,
+        address: typeof r.address === 'string' ? r.address.slice(0, 200) : '',
+        amenity: typeof r.amenity === 'string' ? r.amenity.slice(0, 40) : '',
         selected: r.selected !== false,
         weight: r.weight === null ? NaN : (Number.isFinite(r.weight) ? r.weight : 1)
       }))
@@ -35,7 +37,9 @@ export function saveState(state) {
       mode: state.mode,
       location: state.location,
       radius: state.radius,
-      restaurants: state.restaurants.map(({ id, name, selected, weight }) => ({ id, name, selected, weight }))
+      restaurants: state.restaurants.map(({ id, name, source, latitude, longitude, address, amenity, selected, weight }) => ({
+        id, name, source, latitude, longitude, address, amenity, selected, weight
+      }))
     }));
     return true;
   } catch {

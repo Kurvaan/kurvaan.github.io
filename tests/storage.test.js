@@ -36,3 +36,18 @@ test('older saved state without location remains compatible', () => {
   assert.equal(restored.radius, 1000);
   assert.equal(restored.restaurants.length, 1);
 });
+
+test('imported OSM identity, coordinates, address, and probability persist', () => {
+  globalThis.localStorage = memoryStorage();
+  const state = {
+    mode: 'weight', radius: 900,
+    location: { latitude: 13.75, longitude: 100.5, label: 'Test location' },
+    restaurants: [{
+      id: 'osm-way-123', name: 'Imported place', source: 'osm', latitude: 13.751,
+      longitude: 100.502, address: 'Main Road, Bangkok', amenity: 'restaurant', selected: false, weight: 4
+    }]
+  };
+  assert.equal(saveState(state), true);
+  const restored = loadState();
+  assert.deepEqual(restored.restaurants[0], state.restaurants[0]);
+});

@@ -2,6 +2,7 @@ import { getProbabilityState, formatNumber } from './probability.js';
 import { weightedRandom } from './randomizer.js';
 import { loadState, saveState } from './storage.js';
 import { createRestaurant } from './restaurant.js';
+import { importNearbyRestaurants, mergeImportedRestaurants } from './overpass.js';
 import { initializeLocationManager } from './location.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -17,6 +18,8 @@ const randomizeButton = $('#randomize-button');
 const resultArea = $('#result-area');
 const resultMeta = $('#result-meta');
 const decisionFootnote = $('#decision-footnote');
+const importButton = $('#import-button');
+const importMessage = $('#import-message');
 
 const restored = loadState();
 const state = {
@@ -38,6 +41,9 @@ initializeLocationManager({
   onChange: ({ location, radius }) => {
     state.location = location;
     state.radius = radius;
+    importButton.disabled = !state.location;
+    if (!state.location) importMessage.textContent = 'Set a reference location to import nearby places.';
+    else if (!importButton.dataset.busy) importMessage.textContent = `Ready to search within ${(state.radius / 1000).toFixed(1)} km.`;
     persist();
   }
 });
@@ -70,7 +76,10 @@ function render() {
     weight.setAttribute('aria-label', `${state.mode === 'weight' ? 'Weight' : 'Percentage'} for ${restaurant.name}`);
     inputLabel.textContent = state.mode === 'weight' ? 'Weight' : 'Percentage';
     unit.textContent = state.mode === 'percentage' ? '%' : '';
-    status.textContent = restaurant.selected ? 'IN THE POOL' : 'EXCLUDED';
+    status.textContent = `${restaurant.source === 'osm' ? 'OSM' : 'MANUAL'} · ${restaurant.selected ? 'IN THE POOL' : 'EXCLUDED'}`;
+    const detail = row.querySelector('.restaurant-detail');
+    detail.textContent = restaurant.address || (restaurant.source === 'osm' ? 'OpenStreetMap entry' : '');
+    detail.hidden = !detail.textContent;
     row.classList.toggle('is-excluded', !restaurant.selected);
     row.querySelector('.remove-button').setAttribute('aria-label', `Remove ${restaurant.name}`);
     const p = probability.probabilities.get(restaurant.id);
@@ -141,6 +150,20 @@ function updateSummary() {
   else randomizeButton.disabled = false;
 }
 
+function distanceBetweenMeters(a, b) {
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const dLat = radians(b.latitude - a.latitude);
+  const dLon = radians(b.longitude - a.longitude);
+  const lat1 = radians(a.latitude);
+  const lat2 = radians(b.latitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+function formatDistance(meters) {
+  return meters < 1000 ? `${Math.round(meters)} m from reference point` : `${(meters / 1000).toFixed(2)} km from reference point`;
+}
+
 function showResult(id) {
   const restaurant = state.restaurants.find((r) => r.id === id);
   if (!restaurant) return;
@@ -151,6 +174,27 @@ function showResult(id) {
   name.className = 'result-name';
   name.textContent = restaurant.name;
   resultArea.append(name);
+  if (restaurant.address) {
+    const address = document.createElement('div');
+    address.className = 'result-address';
+    address.textContent = restaurant.address;
+    resultArea.append(address);
+  }
+  if (state.location && Number.isFinite(restaurant.latitude) && Number.isFinite(restaurant.longitude)) {
+    const distance = document.createElement('div');
+    distance.className = 'result-distance';
+    distance.textContent = formatDistance(distanceBetweenMeters(state.location, restaurant));
+    resultArea.append(distance);
+  }
+  if (Number.isFinite(restaurant.latitude) && Number.isFinite(restaurant.longitude)) {
+    const mapLink = document.createElement('a');
+    mapLink.className = 'result-map-link';
+    mapLink.href = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(restaurant.latitude)}&mlon=${encodeURIComponent(restaurant.longitude)}#map=18/${encodeURIComponent(restaurant.latitude)}/${encodeURIComponent(restaurant.longitude)}`;
+    mapLink.target = '_blank';
+    mapLink.rel = 'noopener noreferrer';
+    mapLink.textContent = 'VIEW ON OPENSTREETMAP ↗';
+    resultArea.append(mapLink);
+  }
   resultMeta.textContent = chance === undefined ? '' : `SELECTION PROBABILITY · ${formatNumber(chance * 100)}%`;
   decisionFootnote.textContent = 'A decision has been made. Please direct all complaints to probability.';
 }
@@ -198,4 +242,36 @@ randomizeButton.addEventListener('click', () => {
   showResult(selected.id);
 });
 
+
+importButton.addEventListener('click', async () => {
+  if (!state.location || importButton.dataset.busy === 'true') return;
+  importButton.dataset.busy = 'true';
+  importButton.disabled = true;
+  importButton.textContent = 'SEARCHING…';
+  importMessage.textContent = 'Contacting OpenStreetMap data services. This may take a moment.';
+  try {
+    const result = await importNearbyRestaurants(state.location, state.radius);
+    const merged = mergeImportedRestaurants(result.restaurants, state.restaurants);
+    state.restaurants = merged.restaurants;
+    state.resultId = null;
+    persist();
+    render();
+    const skippedText = result.skipped ? ` ${result.skipped} incomplete entr${result.skipped === 1 ? 'y was' : 'ies were'} skipped.` : '';
+    if (result.restaurants.length === 0) {
+      importMessage.textContent = `No named restaurants with usable coordinates were found in this area.${skippedText}`;
+    } else {
+      importMessage.textContent = `${merged.added} added · ${merged.duplicates} duplicate${merged.duplicates === 1 ? '' : 's'} skipped.${skippedText}`;
+    }
+  } catch (error) {
+    importMessage.textContent = `${error.message} You can still add restaurants manually.`;
+  } finally {
+    delete importButton.dataset.busy;
+    importButton.textContent = 'IMPORT NEARBY RESTAURANTS ↗';
+    importButton.disabled = !state.location;
+  }
+});
+
+
+importButton.disabled = !state.location;
+if (state.location) importMessage.textContent = `Ready to search within ${(state.radius / 1000).toFixed(1)} km.`;
 render();

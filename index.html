@@ -19,7 +19,7 @@
         <span class="brand-mark" aria-hidden="true">↗</span>
         <span>restaurant<span class="brand-light">randomizer</span></span>
       </a>
-      <span class="version">LOCATION / 02</span>
+      <span class="version">IMPORT / 03</span>
     </header>
 
     <section class="intro" aria-labelledby="page-title">
@@ -69,6 +69,11 @@
         <button class="button button-dark add-button" type="submit">ADD <span aria-hidden="true">＋</span></button>
       </form>
       <p class="field-hint">Only add places you would genuinely consider.</p>
+      <div class="import-controls">
+        <button class="button button-outline import-button" id="import-button" type="button" disabled>IMPORT NEARBY RESTAURANTS <span aria-hidden="true">↗</span></button>
+        <p class="field-hint import-message" id="import-message" role="status">Set a reference location to import nearby places.</p>
+        <p class="map-attribution-note">Restaurant data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL).</p>
+      </div>
 
       <div id="restaurant-list" class="restaurant-list" aria-live="polite">
         <div class="empty-state" id="empty-state">
@@ -133,6 +138,7 @@
       <div class="restaurant-info">
         <span class="restaurant-name"></span>
         <span class="restaurant-status"></span>
+        <span class="restaurant-detail"></span>
       </div>
       <label class="probability-input-wrap">
         <span class="sr-only probability-label">Weight</span>
