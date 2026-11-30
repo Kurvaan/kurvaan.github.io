@@ -2,6 +2,7 @@ import { getProbabilityState, formatNumber } from './probability.js';
 import { weightedRandom } from './randomizer.js';
 import { loadState, saveState } from './storage.js';
 import { createRestaurant } from './restaurant.js';
+import { initializeLocationManager } from './location.js';
 
 const $ = (selector) => document.querySelector(selector);
 const form = $('#restaurant-form');
@@ -21,6 +22,8 @@ const restored = loadState();
 const state = {
   restaurants: restored?.restaurants ?? [],
   mode: restored?.mode ?? 'weight',
+  location: restored?.location ?? null,
+  radius: restored?.radius ?? 1000,
   resultId: null
 };
 
@@ -28,6 +31,16 @@ function persist() {
   const saved = saveState(state);
   if (!saved) validation.textContent = 'Your browser could not save this session. Check its local storage settings.';
 }
+
+initializeLocationManager({
+  initialLocation: state.location,
+  initialRadius: state.radius,
+  onChange: ({ location, radius }) => {
+    state.location = location;
+    state.radius = radius;
+    persist();
+  }
+});
 
 function render() {
   list.replaceChildren();

@@ -1,6 +1,6 @@
-# Restaurant Randomizer — Stage 1
+# Restaurant Randomizer — Stage 2
 
-A lightweight, client-side restaurant decision tool. This increment implements the core manual-entry and probability workflow; it deliberately has no map, GPS, geocoding, or OSM dependency yet.
+A lightweight, client-side restaurant decision tool. Stage 2 adds reference-location search, map selection, browser geolocation, and a configurable search radius while preserving the Stage 1 probability workflow.
 
 ## Run locally
 
@@ -28,6 +28,13 @@ Then open <http://localhost:8000>.
 - Weighted selection uses cumulative weights and `Math.random()`.
 - State persists in browser `localStorage`.
 - No pop-ups or modal result dialogs.
+- Search for a reference location using the public Nominatim search endpoint (one explicit request per submission; no autocomplete).
+- Select a reference point by clicking the Leaflet map.
+- Request GPS only after the user presses the GPS button.
+- Adjust the search radius from 100 m to 5 km.
+- Persist the selected coordinates, location label, and radius in localStorage.
+- Keep manual restaurant entry and randomization available if map/geocoding services fail.
+- Display OpenStreetMap attribution on the map.
 
 ## Test the probability engine
 
@@ -44,3 +51,15 @@ node --experimental-default-type=module --test tests/*.test.js
 - Stage 4: humorous product-key screen and final polish.
 
 The Stage 1 application is usable without any of those external services.
+
+
+## External service notes
+
+- Leaflet is loaded from unpkg; the map uses the standard OpenStreetMap raster tile endpoint and visibly attributes contributors. Standard tile service availability is best-effort and subject to its usage policy.
+- Address search uses the public Nominatim service only after an explicit user submission. There is no autocomplete or background geocoding. Public service availability and usage limits apply.
+- Browser geolocation generally requires HTTPS (GitHub Pages provides HTTPS) and explicit user permission.
+- If any location service is unavailable, the manual restaurant pool and randomizer remain usable.
+
+See the current policies before public deployment:
+- https://operations.osmfoundation.org/policies/tiles/
+- https://operations.osmfoundation.org/policies/nominatim/
