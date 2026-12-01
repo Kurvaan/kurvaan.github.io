@@ -4,8 +4,47 @@ import { loadState, saveState } from './storage.js';
 import { createRestaurant } from './restaurant.js';
 import { importNearbyRestaurants, mergeImportedRestaurants } from './overpass.js';
 import { initializeLocationManager } from './location.js';
+import { validateProductKey, hasUnlockedAccess, rememberUnlockedAccess } from './product-key.js';
 
 const $ = (selector) => document.querySelector(selector);
+const keyScreen = $('#key-screen');
+const appShell = $('#app-shell');
+const keyForm = $('#key-form');
+const keyInput = $('#product-key');
+const keyMessage = $('#key-message');
+
+function revealApplication() {
+  keyScreen.hidden = true;
+  appShell.hidden = false;
+  document.body.classList.add('is-unlocked');
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+}
+
+if (hasUnlockedAccess()) {
+  revealApplication();
+} else {
+  appShell.hidden = true;
+  keyInput.focus();
+}
+
+keyInput.addEventListener('input', () => {
+  keyInput.removeAttribute('aria-invalid');
+  keyMessage.textContent = '';
+});
+
+keyForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!validateProductKey(keyInput.value)) {
+    keyMessage.textContent = 'That key does not unlock this particular destiny.';
+    keyInput.setAttribute('aria-invalid', 'true');
+    keyInput.focus();
+    return;
+  }
+  rememberUnlockedAccess();
+  keyMessage.textContent = '';
+  keyInput.removeAttribute('aria-invalid');
+  revealApplication();
+});
 const form = $('#restaurant-form');
 const nameInput = $('#restaurant-name');
 const list = $('#restaurant-list');

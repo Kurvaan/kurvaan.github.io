@@ -1,6 +1,6 @@
-# Restaurant Randomizer — Stage 3
+# Restaurant Randomizer — Stage 4
 
-A lightweight, client-side restaurant decision tool. Stage 3 adds nearby restaurant import from OpenStreetMap through the Overpass API, normalization, conservative duplicate detection, and graceful service-failure handling. It preserves the Stage 1 probability workflow and Stage 2 location manager.
+A lightweight, client-side restaurant decision tool. Stage 4 completes the classroom MVP with the humorous product-key screen and final usability refinements. It preserves the Stage 1 probability workflow, Stage 2 location manager, and Stage 3 OpenStreetMap import.
 
 ## Run locally
 
@@ -20,6 +20,7 @@ Then open <http://localhost:8000>.
 
 ## Current behavior
 
+- Show a humorous product-key screen before the application. The key is intentionally visible in tiny text; this is not real payment or secure authentication. Unlock state is remembered locally.
 - Add and remove manual restaurant entries.
 - Include or exclude entries from the randomization pool.
 - Configure relative weights or explicit percentages.
@@ -50,7 +51,11 @@ Requires Node.js 18+:
 node --experimental-default-type=module --test tests/*.test.js
 ```
 
-The tests cover probability calculations, weighted random selection, Stage 2 state compatibility, OSM normalization, duplicate handling, bounded endpoint fallback, and imported-record persistence. Network integration tests use mocked responses; live Overpass availability depends on the public service.
+The tests cover product-key validation, probability calculations, weighted random selection, Stage 2 state compatibility, OSM normalization, duplicate handling, bounded endpoint fallback, and imported-record persistence. Network integration tests use mocked responses; live Overpass availability depends on the public service.
+
+## Stage 4 notes
+
+The product key is a deliberately trivial client-side classroom joke. It must not be used to protect paid content or sensitive functionality. The unlock flag is stored in localStorage; clearing site data resets the gate.
 
 ## External service notes
 

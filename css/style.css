@@ -13,3 +13,22 @@
 @media(max-width:560px){.import-button{width:100%;font-size:9px}}
 
 .result-distance{font-size:10px;color:#a6a79d;margin-top:5px}
+
+
+/* Stage 4: product-key experience and small-screen refinements */
+.key-screen{min-height:100svh;display:grid;place-items:center;padding:28px 20px;background:var(--bg,#f5f4ef)}
+.key-card{width:min(100%,480px);padding:34px 32px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.key-card>.brand{margin-bottom:54px}
+.key-card>.eyebrow{margin:0 0 13px}
+.key-card h1{font-size:clamp(36px,7vw,50px);line-height:1.06;letter-spacing:-2px;margin:0;font-weight:600}
+.key-card h1 em{font-family:'Playfair Display',Georgia,serif;font-weight:500;color:var(--muted)}
+.key-copy{font-size:14px;line-height:1.6;color:var(--muted);margin:17px 0 30px}
+.key-form>label{display:block;font:10px var(--mono);letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+.key-form .entry-form input{min-width:0;text-transform:uppercase}
+.key-message{min-height:17px;margin:9px 0 0;color:#a34c3e;font-size:11px}
+.key-disclosure{font-size:10px;color:var(--muted);line-height:1.5;margin:18px 0 0}
+.key-hint{font:8px var(--mono);color:#a7a89f;margin:32px 0 0;text-align:center}
+.key-hint code{font:inherit;color:inherit}
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a9c75d;outline-offset:2px}
+@media(max-width:560px){.key-screen{padding:16px}.key-card{padding:25px 20px}.key-card>.brand{margin-bottom:42px}.key-form .entry-form{align-items:stretch}.key-form .entry-form input{font-size:12px;padding:0 9px}.key-form .button{padding:0 11px;font-size:9px}}

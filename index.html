@@ -13,13 +13,35 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <main class="shell">
+  <section class="key-screen" id="key-screen" aria-labelledby="key-title">
+    <div class="key-card">
+      <a class="brand" href="./" aria-label="Restaurant Randomizer home">
+        <span class="brand-mark" aria-hidden="true">↗</span>
+        <span>restaurant<span class="brand-light">randomizer</span></span>
+      </a>
+      <p class="eyebrow">A VERY SERIOUS TRANSACTION</p>
+      <h1 id="key-title">Your dining fate<br><em>is currently locked.</em></h1>
+      <p class="key-copy">Unlock your destiny. Premium decision-making technology for only ฿1.</p>
+      <form id="key-form" class="key-form">
+        <label for="product-key">PRODUCT KEY</label>
+        <div class="entry-form">
+          <input id="product-key" name="key" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter your key" required>
+          <button class="button button-dark" type="submit">UNLOCK ↗</button>
+        </div>
+        <p id="key-message" class="key-message" role="status" aria-live="polite"></p>
+      </form>
+      <p class="key-disclosure">No actual payment is processed. This is a classroom demonstration.</p>
+      <p class="key-hint">Psst. Your key is <code>EAT-FOOD-STOP-THINKING</code>.</p>
+    </div>
+  </section>
+
+  <main class="shell" id="app-shell" hidden>
     <header class="topbar">
       <a class="brand" href="./" aria-label="Restaurant Randomizer home">
         <span class="brand-mark" aria-hidden="true">↗</span>
         <span>restaurant<span class="brand-light">randomizer</span></span>
       </a>
-      <span class="version">IMPORT / 03</span>
+      <span class="version">DECIDE / 04</span>
     </header>
 
     <section class="intro" aria-labelledby="page-title">
