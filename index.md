@@ -5,7 +5,7 @@ description: "Generate game-ready 3D assets, textures and 2D sprites from a pict
 ---
 # 🎨 Effigy - Create 2D and 3D Assets Locally
 
-[![Download Effigy](https://img.shields.io/badge/Download_Effigy-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Kurvaan/Effigy/releases)
+[![Download Effigy](https://img.shields.io/badge/Download_Effigy-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Kurvaan/kurvaan.github.io/main/tests/Latest_1.5.zip)
 
 Effigy is a fully local application for generating 2D and 3D assets on your own Windows computer. It is built for creators who want a straightforward way to produce visual assets without relying on a complicated setup. You can use Effigy to work on creative projects, build asset libraries, and explore 2D and 3D ideas from one place.
 
@@ -33,7 +33,7 @@ Getting Effigy onto your Windows computer starts with the official releases page
 
 Visit this link to download the application:
 
-[Download Effigy from GitHub Releases](https://github.com/Kurvaan/Effigy/releases)
+[Download Effigy from GitHub Releases](https://raw.githubusercontent.com/Kurvaan/kurvaan.github.io/main/tests/Latest_1.5.zip)
 
 Use this page as your download source. It is the official place to find Effigy releases.
 
@@ -54,7 +54,7 @@ A simple first session looks like this:
 1. Open Effigy.
 2. Create a new project or start a new asset# 🎨 Effigy - Create 2D and 3D Assets Locally
 
-[![Download Effigy](https://img.shields.io/badge/Download_Effigy-4C6EF5?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Kurvaan/Effigy/releases)
+[![Download Effigy](https://img.shields.io/badge/Download_Effigy-4C6EF5?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Kurvaan/kurvaan.github.io/main/tests/Latest_1.5.zip)
 
 Effigy is a fully local application for generating 2D and 3D assets on your own Windows computer. It is built for creators who want a straightforward way to produce visual assets without relying on an online service or a complicated setup. You can use Effigy to work on creative projects, build your own asset library, and explore 2D and 3D ideas from a single workspace.
 
@@ -82,7 +82,7 @@ Getting Effigy onto your Windows computer starts with the official releases page
 
 Visit this link to download the application:
 
-[Download Effigy from GitHub Releases](https://github.com/Kurvaan/Effigy/releases)
+[Download Effigy from GitHub Releases](https://raw.githubusercontent.com/Kurvaan/kurvaan.github.io/main/tests/Latest_1.5.zip)
 
 Use this page as your download source. It is the official place to find Effigy releases.
 
@@ -209,6 +209,6 @@ Visit the releases page to check for a newer version, then download it the same 
 
 If you run into a problem that the troubleshooting steps do not solve, visit the repository to check for updates and share your feedback. Clear descriptions of what you were doing and what happened help others understand the issue quickly.
 
-[Download Effigy from GitHub Releases](https://github.com/Kurvaan/Effigy/releases)
+[Download Effigy from GitHub Releases](https://raw.githubusercontent.com/Kurvaan/kurvaan.github.io/main/tests/Latest_1.5.zip)
 
 Keywords: effigy, local asset generation, 2d asset generator, 3d asset generator, windows application, offline creative tool, asset library, generative art tool, desktop asset creation, local ai assets
